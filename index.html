@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPanel — Painel Profissional de Criptomoedas</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>₿</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js financial plugin (candlestick) -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.1/dist/chartjs-chart-financial.min.js"></script>
+    <!-- Luxon adapter para eixo de tempo -->
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.3/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header">
+    <div class="header-inner">
+        <div class="header-brand">
+            <div class="brand-logo">₿</div>
+            <div>
+                <h1>CryptoPanel</h1>
+                <p>Painel profissional · Tempo real</p>
+            </div>
+        </div>
+        <div class="header-center" id="market-ticker">
+            <div class="ticker-item">
+                <span class="ticker-label">Market Cap</span>
+                <span class="ticker-val" id="global-mcap">--</span>
+            </div>
+            <div class="ticker-sep"></div>
+            <div class="ticker-item">
+                <span class="ticker-label">Volume 24h</span>
+                <span class="ticker-val" id="global-vol">--</span>
+            </div>
+            <div class="ticker-sep"></div>
+            <div class="ticker-item">
+                <span class="ticker-label">BTC Dominância</span>
+                <span class="ticker-val" id="global-btc-dom">--</span>
+            </div>
+            <div class="ticker-sep"></div>
+            <div class="ticker-item">
+                <span class="ticker-label">Criptos ativas</span>
+                <span class="ticker-val" id="global-coins">--</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="live-badge">
+                <span class="live-dot"></span>
+                <span id="update-time">Ao vivo</span>
+            </div>
+            <button class="icon-btn" id="btn-refresh" onclick="atualizarTudo()" title="Atualizar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button class="icon-btn" onclick="alternarTema()" id="btn-tema" title="Tema">
+                <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="page">
+
+    <!-- ========== FEAR & GREED ========== -->
+    <section class="fg-section">
+        <div class="fg-card" id="fg-card">
+            <div class="fg-left">
+                <p class="fg-label">Índice Medo &amp; Ganância</p>
+                <div class="fg-gauge-wrap">
+                    <canvas id="fgGauge" width="180" height="100"></canvas>
+                    <div class="fg-value-wrap">
+                        <span class="fg-number" id="fg-number">--</span>
+                        <span class="fg-text" id="fg-text">--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="fg-right">
+                <p class="fg-desc">O índice <strong>Medo &amp; Ganância</strong> mede o sentimento geral do mercado cripto. Valores baixos indicam medo extremo (possível oportunidade de compra), valores altos indicam ganância (possível momento de cautela).</p>
+                <div class="fg-scale">
+                    <span class="fg-scale-item fear">0–25 Medo Extremo</span>
+                    <span class="fg-scale-item neutral">26–50 Medo</span>
+                    <span class="fg-scale-item greed">51–75 Ganância</span>
+                    <span class="fg-scale-item extreme-greed">76–100 Ganância Extrema</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TOP CARDS ========== -->
+    <section class="cards-section">
+        <div class="section-header">
+            <h2 class="section-title">🏆 Top Criptomoedas</h2>
+            <p class="section-sub">Atualizado em tempo real via CoinGecko</p>
+        </div>
+        <div class="crypto-cards" id="crypto-cards">
+            <!-- preenchido via JS -->
+            <div class="card-skeleton"></div>
+            <div class="card-skeleton"></div>
+            <div class="card-skeleton"></div>
+            <div class="card-skeleton"></div>
+            <div class="card-skeleton"></div>
+            <div class="card-skeleton"></div>
+        </div>
+    </section>
+
+    <!-- ========== GRÁFICO DETALHADO ========== -->
+    <section class="chart-section">
+        <div class="chart-panel">
+            <div class="chart-panel-header">
+                <div class="chart-coin-selector">
+                    <span class="chart-coin-icon" id="detail-icon">₿</span>
+                    <div>
+                        <span class="chart-coin-name" id="detail-name">Bitcoin</span>
+                        <span class="chart-coin-symbol" id="detail-symbol">BTC</span>
+                    </div>
+                </div>
+                <div class="chart-price-info">
+                    <span class="chart-price" id="detail-price">--</span>
+                    <span class="chart-change" id="detail-change">--</span>
+                </div>
+                <div class="chart-intervals">
+                    <button class="interval-btn active" data-days="1">24h</button>
+                    <button class="interval-btn" data-days="7">7d</button>
+                    <button class="interval-btn" data-days="30">30d</button>
+                    <button class="interval-btn" data-days="90">90d</button>
+                    <button class="interval-btn" data-days="365">1a</button>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="mainChart"></canvas>
+            </div>
+            <div class="chart-stats-row" id="chart-stats">
+                <div class="chart-stat"><span class="cs-label">Abertura</span><span class="cs-val" id="cs-open">--</span></div>
+                <div class="chart-stat"><span class="cs-label">Mínima</span><span class="cs-val" id="cs-low">--</span></div>
+                <div class="chart-stat"><span class="cs-label">Máxima</span><span class="cs-val" id="cs-high">--</span></div>
+                <div class="chart-stat"><span class="cs-label">Volume 24h</span><span class="cs-val" id="cs-vol">--</span></div>
+                <div class="chart-stat"><span class="cs-label">Market Cap</span><span class="cs-val" id="cs-mcap">--</span></div>
+            </div>
+        </div>
+
+        <!-- ANÁLISE TÉCNICA -->
+        <div class="analysis-panel">
+            <div class="analysis-header">
+                <h3>🔬 Análise Técnica</h3>
+                <span class="analysis-coin" id="analysis-coin-name">BTC</span>
+            </div>
+
+            <div class="signal-box" id="signal-box">
+                <div class="signal-icon" id="signal-icon">⏳</div>
+                <div class="signal-info">
+                    <span class="signal-label">Sinal Geral</span>
+                    <span class="signal-value" id="signal-value">Calculando...</span>
+                </div>
+                <div class="signal-score">
+                    <span id="signal-buy">0</span>/<span id="signal-sell">0</span>/<span id="signal-neutral">0</span>
+                    <small>C/V/N</small>
+                </div>
+            </div>
+
+            <div class="indicators-list">
+                <div class="ind-group-title">Médias Móveis</div>
+                <div class="indicator-row" id="ind-sma7"></div>
+                <div class="indicator-row" id="ind-sma25"></div>
+                <div class="indicator-row" id="ind-ema9"></div>
+                <div class="indicator-row" id="ind-ema21"></div>
+
+                <div class="ind-group-title" style="margin-top:14px">Osciladores</div>
+                <div class="indicator-row" id="ind-rsi"></div>
+                <div class="indicator-row" id="ind-macd"></div>
+                <div class="indicator-row" id="ind-bb"></div>
+                <div class="indicator-row" id="ind-vol-trend"></div>
+            </div>
+
+            <div class="analysis-footer">
+                <p>* Análise baseada em indicadores técnicos clássicos. Não é conselho financeiro.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TABELA COMPLETA ========== -->
+    <section class="table-section">
+        <div class="section-header">
+            <h2 class="section-title">📋 Tabela de Mercado</h2>
+            <div class="table-search-wrap">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar moeda..." oninput="filtrarTabela()">
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="market-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Moeda</th>
+                        <th>Preço (USD)</th>
+                        <th>1h</th>
+                        <th>24h</th>
+                        <th>7d</th>
+                        <th>Market Cap</th>
+                        <th>Volume 24h</th>
+                        <th>Gráfico 7d</th>
+                        <th>Sinal</th>
+                    </tr>
+                </thead>
+                <tbody id="market-tbody">
+                    <tr><td colspan="10" class="table-loading">Carregando dados do mercado...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<footer class="footer">
+    <span>Dados: CoinGecko API · Análise técnica gerada automaticamente</span>
+    <span>⚠️ Não é conselho financeiro. Faça sua própria pesquisa (DYOR).</span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
