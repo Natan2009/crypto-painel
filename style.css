@@ -144,6 +144,34 @@ button { cursor: pointer; font-family: inherit; }
 .icon-btn.spin svg { animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* Countdown badge */
+.countdown-badge {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 700;
+    color: var(--accent);
+    background: var(--accent2); border: 1px solid rgba(108,99,255,0.25);
+    padding: 5px 11px; border-radius: 20px;
+    font-variant-numeric: tabular-nums;
+    min-width: 52px; justify-content: center;
+}
+
+/* Live tag no gráfico */
+.chart-live-tag {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text3);
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 20px;
+    white-space: nowrap;
+}
+
+/* Flash de preço ao atualizar */
+@keyframes priceFlash {
+    0%   { color: var(--text); }
+    30%  { color: var(--green); text-shadow: 0 0 10px rgba(0,214,143,0.6); }
+    100% { color: var(--text); }
+}
+.price-flash { animation: priceFlash 0.6s ease; }
+
 /* =============================================
    PAGE
 ============================================= */

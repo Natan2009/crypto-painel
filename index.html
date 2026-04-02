@@ -52,6 +52,10 @@
                 <span class="live-dot"></span>
                 <span id="update-time">Ao vivo</span>
             </div>
+            <div class="countdown-badge" title="Próxima atualização do gráfico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="countdown">60s</span>
+            </div>
             <button class="icon-btn" id="btn-refresh" onclick="atualizarTudo()" title="Atualizar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             </button>
@@ -128,6 +132,10 @@
                     <button class="interval-btn" data-days="30">30d</button>
                     <button class="interval-btn" data-days="90">90d</button>
                     <button class="interval-btn" data-days="365">1a</button>
+                </div>
+                <div class="chart-live-tag" id="chart-live-tag">
+                    <span class="live-dot" style="width:6px;height:6px"></span>
+                    <span id="chart-next-update">Atualiza em 60s</span>
                 </div>
             </div>
             <div class="chart-wrap">
